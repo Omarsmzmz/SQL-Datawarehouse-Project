@@ -1,7 +1,17 @@
 /*
-=========================================================================================================================
-Ingesting Data to tables from Bronze Layer Insert after Truncating them and Creating a Stored Procedure for The Ingestion
-=========================================================================================================================
+=====================================================
+Stored Pocedure: Load Silver Layer (Bronze -> Silver) 
+=====================================================
+Script Purpose: 
+	This Stored Proceudre performs The ETL (Extract, Transform, Load) Process to
+	populate the Silver schema tabels from Bronze schema.
+ Actions Performed: 
+	- Truncates Silver tables.
+	- Inserts Transformed and Cleansed Data from Bronze into Silver Tables.
+	
+	No Prarmeters Used
+
+	Usage Example: EXEC silver.load_silver;
 */
 
 CREATE OR ALTER PROCEDURE silver.load_silver AS
