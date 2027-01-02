@@ -9,5 +9,9 @@ This Repo's First day is 29/12/2026 just couple days before the New Year of 2027
 I hope Next Year I will be working in a full Data Analtyics Job ISA
 Pray for me
 
+The Project Was Finalized on 2sd of January 2027
+Created by Omar Samir
+My LinkedIn is https://www.linkedin.com/in/omarsmzmz/
+
 ---
 
