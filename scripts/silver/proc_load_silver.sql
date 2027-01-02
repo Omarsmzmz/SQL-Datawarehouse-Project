@@ -15,23 +15,18 @@ Script Purpose:
 */
 
 CREATE OR ALTER PROCEDURE silver.load_silver AS
+
 BEGIN
-	DECLARE @start_time DATETIME, @end_time DATETIME, @batch_start_time DATETIME, @batch_end_time DATETIME;
+
+DECLARE @start_time DATETIME, @end_time DATETIME, @batch_start_time DATETIME, @batch_end_time DATETIME;
 	BEGIN TRY
-		SET @batch_start_time = GETDATE();
+	SET @batch_start_time = GETDATE();
 		PRINT('=========================');
 		PRINT('Loading The Silver Layer');
 		PRINT('=========================');
-
-		PRINT('-------------------');
-		PRINT('Loading CRM Tables');
-		PRINT('-------------------');
-
-		-- Loading silver.crm_cust_info
-		SET @start_time = GETDATE();
-		PRINT '>> Truncating Table: silver.crm_cust_info';
-		TRUNCATE TABLE silver.crm_cust_info;
-		PRINT '>> Inserting Data to Table: silver.crm_cust_info';
+	PRINT '>> Truncating Table: silver.crm_cust_info';
+	TRUNCATE TABLE silver.crm_cust_info;
+	PRINT 'Inserting Data to Table: silver.crm_cust_info';
 
 	INSERT INTO silver.crm_cust_info (
 		cst_id,
@@ -61,7 +56,9 @@ BEGIN
 			SELECT
 				*,
 				ROW_NUMBER() OVER(PARTITION BY cst_id ORDER BY cst_create_date DESC) AS flag_last
-			FROM bronze.crm_cust_info)t
+			FROM bronze.crm_cust_info
+			WHERE cst_id IS NOT NULL
+			)t
 	WHERE flag_last = 1;
 		PRINT('-------------------');
 		PRINT('Loading CRM Tables');
@@ -69,10 +66,20 @@ BEGIN
 
 		SET @start_time = GETDATE();
 		SET @end_time = GETDATE();
-		PRINT('>> Load Duration: ' + CAST(DATEDIFF(second,@start_time,@end_time) AS NVARCHAR) + ' Seconds');
+		PRINT('>>Load Duration: ' + CAST(DATEDIFF(second,@start_time,@end_time) AS NVARCHAR) + ' Seconds');
 		PRINT('---------------------------------------------------------------------------------------------------------------------')
 
-	-- Loading silver.crm_prd_info
+	-- Removing Duplicates, Standradizing Data and removing Nulls and Missing Values in silver.crm_cust_info
+	
+	----------------------------------------------------
+
+
+	/*
+	Following Script Inserts Data to Silver Schema after Cleaning Them and Solving Issues Such as:
+	Removing Empty Spaces,Missing Values,Nulls,Duplications,Changing Data Types & Inserting Faults
+	And we Decoded Data and Created a Derived Columns in The Process in silver.crm_prd_info
+	*/
+
 	SET @start_time = GETDATE();
 	PRINT '>> Truncating Table: silver.crm_prd_info';
 	TRUNCATE TABLE silver.crm_prd_info;
@@ -108,7 +115,11 @@ BEGIN
 		PRINT('>>Load Duration: ' + CAST(DATEDIFF(second,@start_time,@end_time) AS NVARCHAR) + ' Seconds');
 		PRINT('---------------------------------------------------------------------------------------------------------------------')
 
-	-- Loading silver.crm_sales_details
+	/*
+	Following Script Inserts Data to Silver Schema after Cleaning Them and Solving Issues Such as:
+	Removing Empty Spaces,Missing Values,Nulls,Duplications,Changing Data Types & Inserting Faults
+	And we Decoded Data and Created a Derived Columns in The Process in silver.crm_sales_details
+	*/
 			SET @start_time = GETDATE();
 	PRINT '>> Truncating Table: silver.crm_sales_details';
 	TRUNCATE TABLE silver.crm_sales_details;
@@ -152,12 +163,17 @@ BEGIN
 		END AS sls_price
 	From bronze.crm_sales_details;
 			SET @end_time = GETDATE();
-		PRINT('>> Load Duration: ' + CAST(DATEDIFF(second,@start_time,@end_time) AS NVARCHAR) + ' Seconds');
+		PRINT('>>Load Duration: ' + CAST(DATEDIFF(second,@start_time,@end_time) AS NVARCHAR) + ' Seconds');
 		PRINT('--------------------------------------------------------------------')
 		PRINT('--------------------------------------------------------------------')
 
 
-	-- Loading silver.erb_cust_az12
+	--
+	/*
+	Following Script Inserts Data to Silver Schema after Cleaning Them, Normalizing Them and Solving Issues Such as:
+	Inconesestant Data Entries, Invaled Values, Missing Values in silver.erp_cust_az12
+	*/
+
 		PRINT('-------------------');
 		PRINT('Loading ERP Tables');
 		PRINT('-------------------');
@@ -191,10 +207,13 @@ BEGIN
 		END AS gen
 	FROM bronze.erp_cust_az12
 			SET @end_time = GETDATE();
-		PRINT('>> Load Duration: ' + CAST(DATEDIFF(second,@start_time,@end_time) AS NVARCHAR) + ' Seconds');
+		PRINT('>>Load Duration: ' + CAST(DATEDIFF(second,@start_time,@end_time) AS NVARCHAR) + ' Seconds');
 		PRINT('---------------------------------------------------------------------------------------------------------------------')
-
-	-- Loading silver.erb_loc_a101
+	--
+	/*
+	Following Script Inserts Data to Silver Schema after Cleaning Them, Normalizing Them and Solving Issues Such as:
+	Inconesestant Data Entries, Invalesd Values, Missing Values in silver.erp_loc_a101
+	*/
 	SET @start_time = GETDATE();
 
 	PRINT '>> Truncating Table: silver.erp_loc_a101';
@@ -215,10 +234,10 @@ BEGIN
 			END AS cntry
 	FROM bronze.erp_loc_a101
 		SET @end_time = GETDATE();
-		PRINT('>> Load Duration: ' + CAST(DATEDIFF(second,@start_time,@end_time) AS NVARCHAR) + ' Seconds');
+		PRINT('>>Load Duration: ' + CAST(DATEDIFF(second,@start_time,@end_time) AS NVARCHAR) + ' Seconds');
 		PRINT('---------------------------------------------------------------------------------------------------------------------')
 
-	-- Loading silver.erb_px_cat_g1v2
+	-- Inserting Data to silver.erp_px_cat_g1v2 as there is no data quality issues found
 		SET @start_time = GETDATE();
 	PRINT '>> Truncating Table: silver.erp_px_cat_g1v2';
 	TRUNCATE TABLE silver.erp_px_cat_g1v2;
@@ -238,7 +257,7 @@ BEGIN
 	FROM bronze.erp_px_cat_g1v2
 
 	SET @end_time = GETDATE();
-		PRINT('>> Load Duration: ' + CAST(DATEDIFF(second,@start_time,@end_time) AS NVARCHAR) + ' Seconds');
+		PRINT('>>Load Duration: ' + CAST(DATEDIFF(second,@start_time,@end_time) AS NVARCHAR) + ' Seconds');
 		PRINT('---------------------------------------------------------------------------------------------------------------------')
 
 		SET @batch_end_time = GETDATE();
@@ -249,6 +268,7 @@ BEGIN
 	END TRY
 
 	BEGIN CATCH
+
 		PRINT '==============================================';
 		PRINT 'ERROR OCCURED DURING LOADING THE SILVER LAYER';
 		PRINT 'ERROR MESSAGE' + ' ' + ERROR_MESSAGE() ;
